@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Controle - SIP & Assinaturas Pro (Login)</title>
+    <title>Painel de Controle - SIP & Assinaturas Pro (Nuvem)</title>
     <!-- Importando o Firebase SDK (Versão 9 modular compatível via CDN) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, getDocs, addDoc, setDoc, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-        // SUA CONFIGURAÇÃO DO FIREBASE (Cole aqui os dados do seu painel Firebase)
+        // SUA CONFIGURAÇÃO DO FIREBASE (Certifique-se de que sua chave está aqui)
         const firebaseConfig = {
             apiKey: "SUA_API_KEY",
             authDomain: "SEU_PROJETO.firebaseapp.com",
@@ -491,7 +491,7 @@
         </div>
     </div>
 
-    <!-- Conteúdo do Painel (Só aparece após logar) -->
+    <!-- Conteúdo do Painel -->
     <div class="container" id="app-content">
         <header>
             <h1>⚡ Painel de Controle | Nuvem Compartilhada</h1>
@@ -681,7 +681,6 @@
             location.reload();
         }
 
-        // Verificar se já está logado na sessão atual do navegador
         if (sessionStorage.getItem('painel_logado') === 'true') {
             document.getElementById('login-overlay').style.display = 'none';
             document.getElementById('app-content').style.display = 'block';
@@ -718,7 +717,6 @@
 
         let clientesCache = [];
 
-        // Ouvir quando o Firebase estiver pronto para carregar os dados
         window.addEventListener('firebase-pronto', () => {
             carregarClientesDaNuvem();
         });
@@ -768,7 +766,7 @@
                     await window.addDoc(window.collection(window.db, "clientes"), clienteObj);
                 }
                 limparFormulario();
-                carregarClientesDaNuvem();
+                await carregarClientesDaNuvem(); // Recarrega os dados imediatamente para aparecer na tabela
             } catch (error) {
                 console.error("Erro ao salvar:", error);
                 alert("Erro ao salvar dados na nuvem.");
@@ -936,7 +934,7 @@
             if (confirm('Deseja realmente excluir este cliente da nuvem?')) {
                 try {
                     await window.deleteDoc(window.doc(window.db, "clientes", idDoc));
-                    carregarClientesDaNuvem();
+                    await carregarClientesDaNuvem();
                 } catch (error) {
                     console.error("Erro ao excluir:", error);
                     alert("Erro ao excluir da nuvem.");
